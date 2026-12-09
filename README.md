@@ -224,6 +224,18 @@ Outside a widget, `LeagueApps_Widgets\Plugin::instance()->api( 'hockey' )` retur
 - `leagueapps_widgets_schedule_games`: change which games the schedule shows, after filtering, sorting and the limit.
 - `leagueapps_widgets_schedule_date_format`: the date format for the schedule's day headings (default `l, ` plus the site's date format).
 
+## Changelog
+
+### 1.0.1
+
+- **Fixed: schedule times were 5–6 hours early on sites outside UTC.** LeagueApps sends each game's and event's clock time labeled as UTC, so a 6:30 PM game arrives as 18:30 UTC. The plugin treated that as a true UTC time and converted it to the site's timezone, applying the offset twice. On a US Central site every time showed 5 hours early during daylight time (1:30 PM instead of 6:30 PM) and 6 hours early in winter. Schedule times are now read as clock times in the WordPress timezone (**Settings → General**), so they match LeagueApps in every season. This also corrects which games count as upcoming or past.
+- **Added: a "LeagueApps times are" setting** under **Settings → LeagueApps → Game and event times**. It defaults to "Local clock times". Choose "UTC timestamps" only if your schedule times are off by exactly your timezone's UTC offset.
+- Announcement dates are unchanged. No need to clear the plugin's cache after updating.
+
+### 1.0.0
+
+- First stable release: Standings, Schedule and Announcements widgets as blocks, shortcodes and Bold Builder elements; multiple LeagueApps sites; program and sport dropdowns in the block editor; map links for locations; event type filters; response caching.
+
 ## Releasing
 
 1. Update the version in both places in `leagueapps-widgets.php`: the `Version:` header and `LAW_VERSION`. Commit and push.
