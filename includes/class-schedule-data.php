@@ -334,9 +334,18 @@ class Schedule_Data {
 			$clock = gmdate( 'Y-m-d H:i:s', $seconds );
 			return ( new \DateTimeImmutable( $clock, wp_timezone() ) )->getTimestamp();
 		}
+		$text = trim( (string) $value );
 		try {
-			$date = new \DateTimeImmutable( (string) $value, wp_timezone() );
-			return $date->getTimestamp();
+			// A UTC marker ("Z", "+00:00", "UTC") on a clock time labeled as UTC:
+			// read the clock time in the site's timezone, as for numbers.
+			if ( $local_clock && preg_match( '/^(.*\d)\s*(?:Z|[+-]00:?00|UTC|GMT)$/i', $text, $m ) ) {
+				return ( new \DateTimeImmutable( $m[1], wp_timezone() ) )->getTimestamp();
+			}
+			// No timezone at all: a date alone stays on its day in the site's
+			// timezone; a date and time follows the setting.
+			$naive = ! preg_match( '/(?:Z|[+-]\d{2}:?\d{2}|[A-Za-z]{3,})$/', $text );
+			$zone  = ( $naive && ! $local_clock && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $text ) ) ? new \DateTimeZone( 'UTC' ) : wp_timezone();
+			return ( new \DateTimeImmutable( $text, $zone ) )->getTimestamp();
 		} catch ( \Exception $e ) {
 			return null;
 		}
