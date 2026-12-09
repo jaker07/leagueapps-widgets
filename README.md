@@ -109,6 +109,8 @@ Block: **LeagueApps Schedule** (Widgets category). Its sidebar has the same opti
 
 **Map links:** a location with a known address or coordinates is a link to a map. On iPhone, iPad and Mac it opens Apple Maps. On Android it opens the default maps app (or asks which one to use). Everywhere else, and without JavaScript, it opens a Google Maps search in a new tab. Addresses come from the site's `/v1/sites/{siteId}/locations` endpoint, matched to each entry by `locationId` (games), then by name (events only give the location name). Coordinates on a game (`latitude`/`longitude`) are added so device map apps can drop an exact pin. If an entry includes its own address, that's used instead. An event's `locationLabel` (e.g. "Enter on Amsterdam Ave") is shown after the location name. A location with only a name, such as "Back Lot", isn't linked, because a search for a bare name could point to the wrong place. Adjust the location field names with the `leagueapps_widgets_location_fields` filter if needed. Locations are only requested when the schedule shows them, and they're cached like other API responses.
 
+**Times:** LeagueApps sends each game's and event's clock time labeled as UTC. A 6:30 PM game arrives as 18:30 UTC, whatever the site's timezone. The plugin therefore reads these times as clock times in the WordPress timezone (**Settings → General**). If they were treated as real UTC, a Central-time site would show every game 5 hours early in daylight time and 6 hours early in winter. If your schedule times are ever off by exactly your UTC offset, switch **Settings → LeagueApps → LeagueApps times are** to "UTC timestamps".
+
 Entries are grouped by day. Dates and times use the time zone, date format and time format from **Settings → General**. Games without a date are listed last under "Date to be announced". Canceled games are crossed out. Schedule entries without teams, such as a photo day, show their name instead of a matchup.
 
 The layout adapts to the space it's in. In narrow spaces like phones and sidebars, the location moves under the matchup. In very narrow spaces, each game is stacked.
@@ -203,6 +205,7 @@ Outside a widget, `LeagueApps_Widgets\Plugin::instance()->api( 'hockey' )` retur
 
 - `leagueapps_widgets_register` (action): register widgets.
 - `leagueapps_widgets_api_base_url`: override the API host (e.g. for a LeagueApps test server).
+- `leagueapps_widgets_local_clock_times`: whether schedule times are read as clock times in the site's timezone (default: true, unless the setting says "UTC timestamps").
 - `leagueapps_widgets_request_timeout`: API request timeout in seconds (default 10).
 - `leagueapps_widgets_error_cache_seconds`: how long a failed API request is remembered before retrying (default 60), so an outage doesn't slow every page view. Saving settings or clearing the cache retries right away.
 - `leagueapps_widgets_shortcode_output`: a widget's shortcode HTML, after rendering (used to add Bold Builder's front-end editor markup).
