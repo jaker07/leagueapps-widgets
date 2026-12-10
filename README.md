@@ -109,8 +109,6 @@ Block: **LeagueApps Schedule** (Widgets category). Its sidebar has the same opti
 
 **Map links:** a location with a known address or coordinates is a link to a map. On iPhone, iPad and Mac it opens Apple Maps. On Android it opens the default maps app (or asks which one to use). Everywhere else, and without JavaScript, it opens a Google Maps search in a new tab. Addresses come from the site's `/v1/sites/{siteId}/locations` endpoint, matched to each entry by `locationId` (games), then by name (events only give the location name). Coordinates on a game (`latitude`/`longitude`) are added so device map apps can drop an exact pin. If an entry includes its own address, that's used instead. An event's `locationLabel` (e.g. "Enter on Amsterdam Ave") is shown after the location name. A location with only a name, such as "Back Lot", isn't linked, because a search for a bare name could point to the wrong place. Adjust the location field names with the `leagueapps_widgets_location_fields` filter if needed. Locations are only requested when the schedule shows them, and they're cached like other API responses.
 
-**Times:** LeagueApps sends each game's and event's clock time labeled as UTC, as a number or as text such as `2026-10-15T18:30:00Z`. A 6:30 PM game arrives as 18:30 UTC, whatever the site's timezone. The plugin therefore reads these times as clock times in the WordPress timezone (**Settings → General**). If they were treated as real UTC, a Central-time site would show every game 5 hours early in daylight time and 6 hours early in winter. If your schedule times are ever off by exactly your UTC offset, switch **Settings → LeagueApps → LeagueApps times are** to "UTC timestamps".
-
 Entries are grouped by day. Dates and times use the time zone, date format and time format from **Settings → General**. Games without a date are listed last under "Date to be announced". Canceled games are crossed out. Schedule entries without teams, such as a photo day, show their name instead of a matchup.
 
 The layout adapts to the space it's in. In narrow spaces like phones and sidebars, the location moves under the matchup. In very narrow spaces, each game is stacked.
@@ -205,7 +203,6 @@ Outside a widget, `LeagueApps_Widgets\Plugin::instance()->api( 'hockey' )` retur
 
 - `leagueapps_widgets_register` (action): register widgets.
 - `leagueapps_widgets_api_base_url`: override the API host (e.g. for a LeagueApps test server).
-- `leagueapps_widgets_local_clock_times`: whether schedule times are read as clock times in the site's timezone (default: true, unless the setting says "UTC timestamps").
 - `leagueapps_widgets_request_timeout`: API request timeout in seconds (default 10).
 - `leagueapps_widgets_error_cache_seconds`: how long a failed API request is remembered before retrying (default 60), so an outage doesn't slow every page view. Saving settings or clearing the cache retries right away.
 - `leagueapps_widgets_shortcode_output`: a widget's shortcode HTML, after rendering (used to add Bold Builder's front-end editor markup).
@@ -223,22 +220,6 @@ Outside a widget, `LeagueApps_Widgets\Plugin::instance()->api( 'hockey' )` retur
 - `leagueapps_widgets_event_type_keywords`: keywords that sort an entry's type into `game` or `practice` (anything else is `event`).
 - `leagueapps_widgets_schedule_games`: change which games the schedule shows, after filtering, sorting and the limit.
 - `leagueapps_widgets_schedule_date_format`: the date format for the schedule's day headings (default `l, ` plus the site's date format).
-
-## Changelog
-
-### 1.0.2
-
-- **Fixed: the 1.0.1 time fix didn't apply when LeagueApps sends times as text.** 1.0.1 only corrected times sent as numbers (e.g. `1792089000000`). Times sent as text with a UTC marker (e.g. `"2026-10-15T18:30:00Z"` or `+00:00`) still showed 5–6 hours early, and the "LeagueApps times are" setting had no effect on them. The setting now applies to every format. With "Local clock times", a UTC-marked time is read as the clock time in the site's timezone. A time with a real offset (e.g. `-05:00`) is always shown as that exact time, and a date with no time stays on its day.
-
-### 1.0.1
-
-- **Fixed: schedule times were 5–6 hours early on sites outside UTC.** LeagueApps sends each game's and event's clock time labeled as UTC, so a 6:30 PM game arrives as 18:30 UTC. The plugin treated that as a true UTC time and converted it to the site's timezone, applying the offset twice. On a US Central site every time showed 5 hours early during daylight time (1:30 PM instead of 6:30 PM) and 6 hours early in winter. Schedule times are now read as clock times in the WordPress timezone (**Settings → General**), so they match LeagueApps in every season. This also corrects which games count as upcoming or past.
-- **Added: a "LeagueApps times are" setting** under **Settings → LeagueApps → Game and event times**. It defaults to "Local clock times". Choose "UTC timestamps" only if your schedule times are off by exactly your timezone's UTC offset.
-- Announcement dates are unchanged. No need to clear the plugin's cache after updating.
-
-### 1.0.0
-
-- First stable release: Standings, Schedule and Announcements widgets as blocks, shortcodes and Bold Builder elements; multiple LeagueApps sites; program and sport dropdowns in the block editor; map links for locations; event type filters; response caching.
 
 ## Releasing
 

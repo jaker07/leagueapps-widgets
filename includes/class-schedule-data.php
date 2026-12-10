@@ -91,7 +91,7 @@ class Schedule_Data {
 
 			$games[] = array(
 				'id'           => self::pick( $raw, $map['game_id'] ),
-				'start'        => self::parse_time( $start, self::local_clock_times() ),
+				'start'        => self::parse_time( $start ),
 				'has_time'     => ! ( is_string( $start ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', trim( $start ) ) ),
 				'home_id'      => self::pick( $raw, $map['home_id'] ),
 				'home'         => (string) self::pick( $raw, $map['home_name'] ),
@@ -300,52 +300,22 @@ class Schedule_Data {
 	}
 
 	/**
-	 * Whether schedule times from LeagueApps are clock times labeled as UTC.
-	 *
-	 * LeagueApps sends a game at 6:30 PM as 18:30 UTC, whatever the site's
-	 * timezone, so by default those numbers are read as clock times in the
-	 * WordPress timezone. Settings > LeagueApps can switch to true UTC.
-	 */
-	public static function local_clock_times() {
-		$mode = Plugin::instance()->settings->get( 'time_mode' );
-		return (bool) apply_filters( 'leagueapps_widgets_local_clock_times', 'utc' !== $mode );
-	}
-
-	/**
 	 * Unix timestamp from an API time value.
 	 *
-	 * Numbers are epoch seconds or milliseconds; with $local_clock they hold
-	 * a clock time labeled as UTC and are read in the site's timezone. Strings
-	 * without a time zone (e.g. "2026-11-05T18:00:00") are read in the site's
-	 * time zone; strings with one keep it.
+	 * Numbers are epoch seconds or milliseconds. Strings without a time zone
+	 * (e.g. "2026-11-05T18:00:00") are read in the WordPress site's time zone.
 	 */
-	public static function parse_time( $value, $local_clock = false ) {
+	public static function parse_time( $value ) {
 		if ( null === $value || '' === $value ) {
 			return null;
 		}
 		if ( is_numeric( $value ) ) {
-			$n       = (float) $value;
-			$seconds = (int) ( $n > 100000000000 ? $n / 1000 : $n );
-			if ( ! $local_clock ) {
-				return $seconds;
-			}
-			// The number holds a clock time labeled as UTC (6:30 PM arrives as
-			// 18:30 UTC): read that clock time in the site's timezone instead.
-			$clock = gmdate( 'Y-m-d H:i:s', $seconds );
-			return ( new \DateTimeImmutable( $clock, wp_timezone() ) )->getTimestamp();
+			$n = (float) $value;
+			return (int) ( $n > 100000000000 ? $n / 1000 : $n );
 		}
-		$text = trim( (string) $value );
 		try {
-			// A UTC marker ("Z", "+00:00", "UTC") on a clock time labeled as UTC:
-			// read the clock time in the site's timezone, as for numbers.
-			if ( $local_clock && preg_match( '/^(.*\d)\s*(?:Z|[+-]00:?00|UTC|GMT)$/i', $text, $m ) ) {
-				return ( new \DateTimeImmutable( $m[1], wp_timezone() ) )->getTimestamp();
-			}
-			// No timezone at all: a date alone stays on its day in the site's
-			// timezone; a date and time follows the setting.
-			$naive = ! preg_match( '/(?:Z|[+-]\d{2}:?\d{2}|[A-Za-z]{3,})$/', $text );
-			$zone  = ( $naive && ! $local_clock && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $text ) ) ? new \DateTimeZone( 'UTC' ) : wp_timezone();
-			return ( new \DateTimeImmutable( $text, $zone ) )->getTimestamp();
+			$date = new \DateTimeImmutable( (string) $value, wp_timezone() );
+			return $date->getTimestamp();
 		} catch ( \Exception $e ) {
 			return null;
 		}

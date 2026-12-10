@@ -36,9 +36,6 @@ class Settings {
 		return array(
 			'sites'     => array(),
 			'cache_ttl' => 15, // Minutes.
-			// How LeagueApps game/event times are read: 'local' = clock time in the
-			// site's timezone (what LeagueApps sends), 'utc' = true UTC timestamps.
-			'time_mode' => 'local',
 		);
 	}
 
@@ -178,7 +175,6 @@ class Settings {
 		return array(
 			'sites'     => array_values( $sites ),
 			'cache_ttl' => isset( $input['cache_ttl'] ) ? absint( $input['cache_ttl'] ) : 15,
-			'time_mode' => isset( $input['time_mode'] ) && 'utc' === $input['time_mode'] ? 'utc' : 'local',
 		);
 	}
 
@@ -230,28 +226,6 @@ class Settings {
 				<template id="law-site-template">
 					<?php $this->render_site_row( $name . '[sites][__i__]', array( 'slug' => '', 'label' => '', 'site_id' => '', 'api_key' => '' ), false ); ?>
 				</template>
-
-				<h2><?php esc_html_e( 'Game and event times', 'leagueapps-widgets' ); ?></h2>
-				<table class="form-table" role="presentation">
-					<tr>
-						<th scope="row"><label for="law-time-mode"><?php esc_html_e( 'LeagueApps times are', 'leagueapps-widgets' ); ?></label></th>
-						<td>
-							<select id="law-time-mode" name="<?php echo esc_attr( $name ); ?>[time_mode]">
-								<option value="local" <?php selected( 'local', $this->get( 'time_mode' ) ); ?>><?php esc_html_e( 'Local clock times (recommended)', 'leagueapps-widgets' ); ?></option>
-								<option value="utc" <?php selected( 'utc', $this->get( 'time_mode' ) ); ?>><?php esc_html_e( 'UTC timestamps', 'leagueapps-widgets' ); ?></option>
-							</select>
-							<p class="description">
-								<?php
-								printf(
-									/* translators: %s: the site's timezone, e.g. America/Chicago */
-									esc_html__( 'LeagueApps sends each game’s clock time (e.g. 6:30 PM) labeled as UTC, so it is read as a time in this site’s timezone (%s, set in Settings › General). Choose "UTC timestamps" only if schedule times are off by your timezone’s UTC offset.', 'leagueapps-widgets' ),
-									esc_html( wp_timezone_string() )
-								);
-								?>
-							</p>
-						</td>
-					</tr>
-				</table>
 
 				<h2><?php esc_html_e( 'Caching', 'leagueapps-widgets' ); ?></h2>
 				<table class="form-table" role="presentation">
